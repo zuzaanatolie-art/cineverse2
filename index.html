@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CINEVERSE — Motor Universal de Căutare Filme</title>
+<meta name="description" content="Motor universal de căutare cinematografică — filme din întreaga lume, trailere, favorite.">
+<meta name="theme-color" content="#07070c">
+<!-- Metadate PWA / Android / iOS -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CineVerse">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2307070c'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%23e8b654' stroke-width='4'/%3E%3Cpath d='M43 38l20 12-20 12z' fill='%23e8b654'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070c; --panel:#10101a; --panel2:#161624;
+  --gold:#e8b654; --gold2:#f5d488; --red:#d92b2b;
+  --text:#f0eee8; --muted:#9b98a8; --line:rgba(232,182,84,.14);
+  --rad:14px; --ease:cubic-bezier(.22,.9,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Manrope',system-ui,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(60% 45% at 12% -5%,rgba(232,182,84,.09),transparent 60%),
+  radial-gradient(55% 40% at 95% 100%,rgba(217,43,43,.10),transparent 60%)}
+body::before{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.045;
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2"/></filter><rect width="160" height="160" filter="url(%23n)" opacity="0.7"/></svg>')}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#2a2a3c;border-radius:99px}::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+button{font-family:inherit;cursor:pointer}input{font-family:inherit}
+main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:22px clamp(14px,3vw,40px) 60px}
+
+header{position:sticky;top:0;z-index:50;background:rgba(7,7,12,.78);
+  backdrop-filter:blur(18px) saturate(1.3);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1440px;margin:0 auto;padding:14px clamp(14px,3vw,40px);
+  padding-top:calc(14px + env(safe-area-inset-top));
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text)}
+.logo svg{filter:drop-shadow(0 0 12px rgba(232,182,84,.45))}
+.logo b{font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,3vw,34px);letter-spacing:.14em;line-height:1;
+  background:linear-gradient(120deg,var(--gold2),var(--gold) 45%,#b9822e);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font-size:9px;letter-spacing:.34em;color:var(--muted);font-weight:600;margin-top:2px}
+
+.search{flex:1;min-width:210px;display:flex;align-items:center;gap:10px;background:var(--panel);
+  border:1px solid var(--line);border-radius:99px;padding:11px 18px;transition:.3s var(--ease)}
+.search:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,182,84,.14),0 8px 30px rgba(0,0,0,.5)}
+.search svg{flex:none;stroke:var(--muted)}
+.search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:16px;font-weight:500;min-width:0}
+.search input::placeholder{color:#6f6c80}
+.kbd{font-size:11px;color:var(--muted);border:1px solid #2c2c40;border-radius:6px;padding:2px 7px;flex:none}
+.clear{display:none;background:none;border:none;color:var(--muted);font-size:18px;line-height:1}
+.clear.on{display:block}.clear:hover{color:var(--gold)}
+
+.hbtn{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);
+  color:var(--text);border-radius:99px;padding:10px 16px;font-weight:700;font-size:13px;
+  letter-spacing:.03em;transition:.25s var(--ease);white-space:nowrap}
+.hbtn:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-1px)}
+.hbtn.on{background:var(--gold);color:#1a1204;border-color:var(--gold)}
+#installBtn{display:none;background:linear-gradient(120deg,var(--gold2),var(--gold) 50%,#c98f2f);
+  color:#1a1204;border-color:transparent;animation:fadeUp .5s both}
+#installBtn.on{display:flex}
+
+.chips{display:flex;gap:9px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:99px;
+  padding:9px 18px;font-size:13px;font-weight:700;letter-spacing:.04em;transition:.25s var(--ease)}
+.chip:hover{color:var(--gold);border-color:var(--gold);transform:translateY(-2px)}
+.chip.on{background:linear-gradient(120deg,var(--gold),#c98f2f);color:#1a1204;border-color:transparent}
+
+.hero{position:relative;border-radius:20px;overflow:hidden;min-height:340px;display:flex;align-items:flex-end;
+  margin-bottom:26px;border:1px solid var(--line);animation:fadeUp .7s var(--ease) both}
+.hero-bg{position:absolute;inset:0}
+.hero-bg img{width:100%;height:100%;object-fit:cover;filter:blur(22px) brightness(.55) saturate(1.2);transform:scale(1.15)}
+.hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 8%,rgba(7,7,12,.25) 55%,rgba(7,7,12,.55))}
+.hero-in{position:relative;display:flex;gap:26px;padding:34px clamp(18px,4vw,44px);align-items:flex-end;flex-wrap:wrap}
+.hero-poster{width:min(190px,32vw);aspect-ratio:2/3;border-radius:12px;object-fit:cover;flex:none;
+  border:1px solid rgba(232,182,84,.4);box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 40px rgba(232,182,84,.12);
+  transform:rotate(-1.5deg);transition:.45s var(--ease)}
+.hero:hover .hero-poster{transform:rotate(0) scale(1.03)}
+.hero-tag{display:inline-block;background:rgba(232,182,84,.16);border:1px solid rgba(232,182,84,.4);
+  color:var(--gold2);font-size:11px;font-weight:800;letter-spacing:.22em;padding:5px 12px;border-radius:99px;margin-bottom:12px}
+.hero h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(38px,6vw,64px);letter-spacing:.03em;line-height:.95;
+  text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;font-size:13px;color:var(--muted);font-weight:600}
+.hero-desc{max-width:640px;color:#cfccd8;font-size:14.5px;line-height:1.65;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:99px;padding:12px 24px;font-weight:800;
+  font-size:14px;letter-spacing:.03em;border:1px solid transparent;transition:.25s var(--ease);
+  text-decoration:none;margin-top:14px;margin-right:8px}
+.btn-gold{background:linear-gradient(120deg,var(--gold2),var(--gold) 50%,#c98f2f);color:#1a1204}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(232,182,84,.35)}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border-color:rgba(255,255,255,.18)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+
+.status{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
+.status h3{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.1em;color:var(--gold2);font-weight:400}
+.status span{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3ddc84;margin-right:7px;
+  box-shadow:0 0 0 0 rgba(61,220,132,.5);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:18px}
+.card{position:relative;border-radius:var(--rad);overflow:hidden;background:var(--panel);
+  border:1px solid rgba(255,255,255,.06);cursor:pointer;animation:fadeUp .6s var(--ease) both;transition:.35s var(--ease)}
+.card:hover{transform:translateY(-8px) scale(1.02);border-color:rgba(232,182,84,.55);
+  box-shadow:0 22px 50px rgba(0,0,0,.65),0 0 34px rgba(232,182,84,.13)}
+.card .ph{aspect-ratio:2/3;overflow:hidden;position:relative;background:var(--panel2)}
+.card img{width:100%;height:100%;object-fit:cover;display:block;transition:.6s var(--ease)}
+.card:hover img{transform:scale(1.09)}
+.card .ph::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(7,7,12,.85),transparent 45%);opacity:.9}
+.card .info{position:absolute;left:0;right:0;bottom:0;padding:12px 12px 11px;z-index:2}
+.card .info h4{font-size:13.5px;font-weight:800;line-height:1.25;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .info p{font-size:11px;color:var(--muted);margin-top:4px;font-weight:600;letter-spacing:.05em}
+.badge{position:absolute;top:9px;left:9px;z-index:3;background:rgba(7,7,12,.82);backdrop-filter:blur(6px);
+  border:1px solid var(--line);color:var(--gold2);font-size:11px;font-weight:800;padding:4px 9px;
+  border-radius:8px;letter-spacing:.04em}
+.badge.score{color:#ffd76e;border-color:rgba(255,215,110,.4)}
+.favb{position:absolute;top:9px;right:9px;z-index:4;width:34px;height:34px;border-radius:50%;
+  background:rgba(7,7,12,.82);border:1px solid var(--line);color:var(--muted);
+  display:flex;align-items:center;justify-content:center;font-size:15px;transition:.25s}
+.favb:hover{color:var(--gold);transform:scale(1.15)}
+.favb.on{color:var(--gold);border-color:var(--gold);background:rgba(232,182,84,.18)}
+.noposter{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;background:linear-gradient(150deg,#1a1a2c,#0e0e18);padding:14px;text-align:center}
+.noposter b{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:.06em;color:var(--gold2);line-height:1.1}
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+
+.skel{border-radius:var(--rad);aspect-ratio:2/3;overflow:hidden;position:relative;background:var(--panel)}
+.skel::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);animation:sh 1.2s infinite}
+@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.skel .bar{position:absolute;left:12px;right:12px;bottom:14px;height:11px;border-radius:6px;background:#1e1e30}
+.skel .bar2{bottom:32px;width:45%}
+
+.state{display:none;text-align:center;padding:70px 20px;animation:fadeUp .5s both}
+.state.on{display:block}
+.state .big{font-size:52px;margin-bottom:14px}
+.state h3{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:.1em;color:var(--gold2);font-weight:400}
+.state p{color:var(--muted);margin:10px auto 0;max-width:420px;line-height:1.6;font-size:14px}
+.hist{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.hist button{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:99px;
+  padding:9px 17px;font-size:13px;font-weight:700;transition:.25s}
+.hist button:hover{color:var(--gold);border-color:var(--gold)}
+
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(4,4,8,.8);backdrop-filter:blur(10px);
+  display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:4vh 14px}
+.overlay.on{display:flex;animation:fadeUp .3s both}
+.modal{width:min(920px,100%);background:linear-gradient(160deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.8)}
+.m-hero{position:relative;height:210px;flex:none}
+.m-hero img{width:100%;height:100%;object-fit:cover;filter:blur(14px) brightness(.5);transform:scale(1.2)}
+.m-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--panel),transparent)}
+.m-close{position:absolute;top:14px;right:14px;z-index:5;width:42px;height:42px;border-radius:50%;
+  background:rgba(7,7,12,.8);border:1px solid var(--line);color:var(--text);font-size:19px;transition:.25s}
+.m-close:hover{color:var(--gold);border-color:var(--gold);transform:rotate(90deg)}
+.m-body{padding:0 clamp(18px,4vw,40px) 36px;margin-top:-70px;position:relative;display:flex;gap:26px;flex-wrap:wrap}
+.m-poster{width:min(210px,38vw);aspect-ratio:2/3;object-fit:cover;border-radius:12px;flex:none;
+  border:1px solid rgba(232,182,84,.4);box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.m-main{flex:1;min-width:250px;padding-top:76px}
+.m-main h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(30px,4.5vw,46px);letter-spacing:.03em;line-height:1}
+.m-meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+.m-meta span{font-size:12px;font-weight:700;color:var(--muted);border:1px solid rgba(255,255,255,.12);
+  border-radius:99px;padding:5px 12px;letter-spacing:.04em}
+.m-meta span.g{color:var(--gold2);border-color:rgba(232,182,84,.4);background:rgba(232,182,84,.1)}
+.m-desc{color:#c9c6d4;font-size:14.5px;line-height:1.75}
+.m-src{margin-top:14px;font-size:11px;color:#6f6c80;letter-spacing:.14em;font-weight:700}
+.m-video{margin-top:20px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;display:none}
+.m-video.on{display:block}.m-video video{width:100%;display:block;max-height:340px}
+
+.panel{width:min(520px,100%);background:var(--panel2);border:1px solid var(--line);
+  border-radius:20px;padding:28px;animation:fadeUp .3s both}
+.panel h3{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.1em;color:var(--gold2);font-weight:400;margin-bottom:6px}
+.panel p{color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:16px}
+.panel a{color:var(--gold)}
+.panel input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);padding:12px 15px;font-size:14px;outline:none;margin-bottom:14px}
+.panel input:focus{border-color:var(--gold)}
+.panel .row{display:flex;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;bottom:calc(26px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,90px);
+  z-index:200;background:linear-gradient(120deg,var(--gold2),var(--gold));color:#1a1204;font-weight:800;
+  font-size:14px;padding:13px 26px;border-radius:99px;box-shadow:0 16px 40px rgba(0,0,0,.6);
+  transition:.45s var(--ease);opacity:0;pointer-events:none;max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0);opacity:1}
+
+.sentinel{height:2px}
+footer{position:relative;z-index:2;text-align:center;padding:30px 20px calc(30px + env(safe-area-inset-bottom));
+  color:#5c5970;font-size:12.5px;border-top:1px solid rgba(255,255,255,.05);letter-spacing:.06em;line-height:1.8}
+footer b{color:var(--gold)}
+@media(max-width:640px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:12px}
+  .hero-in{flex-direction:column;align-items:flex-start}
+  .m-main{padding-top:10px}
+  .kbd{display:none}
+}
+@media(hover:none){.kbd{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <a class="logo" href="#" onclick="return false">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#e8b654" stroke-width="1.6">
+        <rect x="2" y="4" width="20" height="16" rx="2.5"/>
+        <path d="M2 8h20M6 4v4M12 4v4M18 4v4M6 16h.01M12 16h.01M18 16h.01"/>
+        <path d="M10 11.5l4 2.25-4 2.25z" fill="#e8b654"/>
+      </svg>
+      <span><b>CINEVERSE</b><small>MOTOR UNIVERSAL DE FILME</small></span>
+    </a>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Caută orice film din lume..." autocomplete="off" enterkeyhint="search">
+      <button class="clear" id="clear" title="Șterge">✕</button>
+      <span class="kbd">/</span>
+    </div>
+    <button class="hbtn" id="installBtn">📱 Instalează</button>
+    <button class="hbtn" id="favBtn">★ <span id="favCnt">Favorite</span></button>
+    <button class="hbtn" id="setBtn">⚙</button>
+  </div>
+</header>
+
+<main>
+  <div class="chips" id="chips"></div>
+  <section class="hero" id="hero" style="display:none"></section>
+  <div class="status" id="statusBar" style="display:none">
+    <h3 id="statusTitle">REZULTATE</h3><span id="statusInfo"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <div class="state" id="empty">
+    <div class="big">🎬</div><h3>Niciun rezultat</h3>
+    <p>Încercați alt termen de căutare — un titlu, un actor sau un an.</p>
+  </div>
+  <div class="state" id="err">
+    <div class="big">📡</div><h3>Sursele nu răspund</h3>
+    <p>Verificați conexiunea la internet, apoi reîncercați.</p>
+    <br><button class="btn btn-gold" onclick="App.retry()">↻ &nbsp;Reîncearcă</button>
+  </div>
+  <div class="state" id="welcome">
+    <div class="big">🍿</div><h3>Bine ați venit la CineVerse</h3>
+    <p>Tastați în bara de căutare pentru a explora instantaneu catalogul cinematografic mondial:</p>
+    <div class="hist" id="hist"></div>
+  </div>
+
+  <div class="sentinel" id="sentinel"></div>
+</main>
+
+<footer>
+  <b>CINEVERSE</b> — motor universal de căutare cinematografică<br>
+  Date furnizate în timp real de Apple iTunes API · The Movie Database (TMDB) · IMDb
+</footer>
+
+<div class="overlay" id="modal">
+  <div class="modal">
+    <div class="m-hero"><img id="mBg" alt=""><button class="m-close" onclick="App.closeModal()">✕</button></div>
+    <div class="m-body">
+      <img class="m-poster" id="mPoster" alt="">
+      <div class="m-main">
+        <h2 id="mTitle"></h2>
+        <div class="m-meta" id="mMeta"></div>
+        <p class="m-desc" id="mDesc"></p>
+        <div class="m-video" id="mVideoWrap"><video id="mVideo" controls playsinline></video></div>
+        <div id="mBtns"></div>
+        <div class="m-src" id="mSrc"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="settings">
+  <div class="panel">
+    <h3>SETĂRI AVANSATE</h3>
+    <p>Aplicația funcționează implicit prin <b style="color:var(--text)">Apple iTunes API</b> (fără cheie).
+    Pentru rezultate îmbogățite cu ratinguri, adăugați opțional o cheie <b style="color:var(--text)">TMDB gratuită</b>
+    — obținută la <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a>.</p>
+    <input id="tmdbKey" type="text" placeholder="Cheie API TMDB (opțional)...">
+    <div class="row">
+      <button class="btn btn-gold" onclick="App.saveKey()">Salvează cheia</button>
+      <button class="btn btn-ghost" onclick="App.closeSettings()">Închide</button>
+      <button class="btn btn-ghost" onclick="App.clearHistory()" style="margin-left:auto">Șterge istoricul</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ═══════════ STRAT PWA — manifest dinamic + instalare + offline ═══════════ */
+(function(){
+  /* Pictograma aplicației, desenată programatic (păstrează fișierul unic) */
+  function drawIcon(px){
+    const c=document.createElement('canvas'); c.width=c.height=px;
+    const x=c.getContext('2d'), r=px*.2;
+    const g=x.createLinearGradient(0,0,px,px); g.addColorStop(0,'#181828'); g.addColorStop(1,'#07070c');
+    x.beginPath(); x.moveTo(r,0); x.arcTo(px,0,px,px,r); x.arcTo(px,px,0,px,r);
+    x.arcTo(0,px,0,0,r); x.arcTo(0,0,px,0,r); x.closePath(); x.fillStyle=g; x.fill();
+    x.strokeStyle='#e8b654'; x.lineWidth=px*.045;
+    x.beginPath(); x.arc(px/2,px/2,px*.32,0,7); x.stroke();
+    x.fillStyle='#e8b654'; x.beginPath();
+    x.moveTo(px*.43,px*.35); x.lineTo(px*.66,px*.5); x.lineTo(px*.43,px*.65); x.closePath(); x.fill();
+    return c.toDataURL('image/png');
+  }
+  /* Manifestul PWA (necesar pentru instalarea pe Android) */
+  try{
+    const base=location.href.split('#')[0];
+    const dir=base.substring(0,base.lastIndexOf('/')+1);
+    const man={
+      name:'CINEVERSE — Motor Universal de Căutare Filme',
+      short_name:'CineVerse',
+      description:'Căutare automată de filme din întreaga lume: postere, trailere, favorite.',
+      start_url:base, scope:dir, display:'standalone', orientation:'portrait-primary',
+      background_color:'#07070c', theme_color:'#07070c', lang:'ro',
+      icons:[
+        {src:drawIcon(192),sizes:'192x192',type:'image/png',purpose:'any'},
+        {src:drawIcon(512),sizes:'512x512',type:'image/png',purpose:'any'},
+        {src:drawIcon(512),sizes:'512x512',type:'image/png',purpose:'maskable'}
+      ]
+    };
+    const l=document.createElement('link'); l.rel='manifest';
+    l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
+    document.head.appendChild(l);
+  }catch(e){}
+  /* Service Worker (necesită HTTPS + fișierul sw.js alăturat) */
+  if('serviceWorker' in navigator && /^https:|^localhost/.test(location.protocol+location.hostname)){
+    addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  }
+  /* Butonul de instalare nativ Android */
+  let prompt=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;
+    document.getElementById('installBtn').classList.add('on');});
+  document.getElementById('installBtn').addEventListener('click',async()=>{
+    if(!prompt)return; prompt.prompt(); await prompt.userChoice;
+    prompt=null; document.getElementById('installBtn').classList.remove('on');
+  });
+  addEventListener('appinstalled',()=>{
+    document.getElementById('installBtn').classList.remove('on');
+    const t=document.getElementById('toast'); t.textContent='✓ CineVerse a fost instalată pe dispozitiv';
+    t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),3000);
+  });
+  if(matchMedia('(display-mode: standalone)').matches)
+    document.getElementById('installBtn').style.display='none';
+  addEventListener('offline',()=>{
+    const t=document.getElementById('toast');
+    t.textContent='⚠ Modul offline — căutarea necesită conexiune la internet';
+    t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),3500);
+  });
+})();
+
+/* ═══════════════════ CINEVERSE — MOTOR DE CĂUTARE ═══════════════════ */
+const App = (() => {
+  const S = {
+    query:'', page:0, items:[], loading:false, done:false, mode:'search',
+    favs: new Set(JSON.parse(localStorage.getItem('cv_favs')||'[]')),
+    hist: JSON.parse(localStorage.getItem('cv_hist')||'[]'),
+    tmdb: localStorage.getItem('cv_tmdb')||''
+  };
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const CATS = [
+    ['🔥 Trending','2025 movie'],['⚡ Acțiune','action movie'],['😂 Comedie','comedy movie'],
+    ['🎭 Dramă','drama movie'],['🚀 Sci-Fi','sci-fi movie'],['👻 Horror','horror movie'],
+    ['🌸 Anime','anime'],['🔪 Thriller','thriller movie'],['💞 Romantic','romance movie'],
+    ['👨‍👩‍👧 Familie','family movie'],['📚 Documentar','documentary'],['🎞️ Clasice','classic film']
+  ];
+
+  async function srcITunes(term, offset){
+    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=movie&limit=40&offset=${offset}`);
+    if(!r.ok) throw 0;
+    const d = await r.json();
+    return (d.results||[]).filter(x => x.kind==='feature-movie' || x.wrapperType==='track').map(x => ({
+      id:'it_'+x.trackId, src:'APPLE / ITUNES', title:x.trackName,
+      year:(x.releaseDate||'').slice(0,4),
+      poster:(x.artworkUrl100||'').replace(/100x100bb/,'400x600bb'),
+      desc:x.longDescription||x.shortDescription||'',
+      genre:x.primaryGenreName||'', censor:x.contentAdvisoryRating||'',
+      min:x.trackTimeMillis?Math.round(x.trackTimeMillis/60000):0,
+      url:x.trackViewUrl||'', preview:x.previewUrl||'', studio:x.artistName||''
+    }));
+  }
+  async function srcTMDB(term, page){
+    if(!S.tmdb) return [];
+    const r = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${S.tmdb}&query=${encodeURIComponent(term)}&page=${page}&include_adult=false&language=ro-RO`);
+    if(!r.ok) throw 0;
+    const d = await r.json();
+    if(page >= d.total_pages) S.done = true;
+    return (d.results||[]).map(x => ({
+      id:'tm_'+x.id, src:'TMDB', title:x.title||x.name,
+      year:(x.release_date||'').slice(0,4),
+      poster:x.poster_path?'https://image.tmdb.org/t/p/w342'+x.poster_path:'',
+      desc:x.overview||'', genre:'', censor:'', min:0, score:x.vote_average?x.vote_average.toFixed(1):'',
+      url:'https://www.themoviedb.org/movie/'+x.id, preview:''
+    }));
+  }
+  async function fetchAll(){
+    const res = await Promise.allSettled([srcITunes(S.query, S.page*40), srcTMDB(S.query, S.page+1)]);
+    let all = [];
+    res.forEach(r => { if(r.status==='fulfilled') all = all.concat(r.value); });
+    if(!all.length && res.every(r => r.status==='rejected')) throw new Error('offline');
+    const seen = new Set(), out = [];
+    for(const m of all){
+      const k = (m.title||'').toLowerCase().replace(/[^a-z0-9]/g,'')+'|'+m.year;
+      if(seen.has(k) || !m.title) continue;
+      seen.add(k); out.push(m);
+    }
+    return out;
+  }
+
+  function skeleton(n){
+    let h=''; for(let i=0;i<n;i++) h += `<div class="skel"><div class="bar bar2"></div><div class="bar"></div></div>`;
+    return h;
+  }
+  function phHTML(t){
+    return `<div class="noposter"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e8b654" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20M7 4v4M12 4v4M17 4v4"/></svg><b>${esc((t||'').slice(0,40))}</b></div>`;
+  }
+  function cardHTML(m, i){
+    const fav = S.favs.has(m.id);
+    const poster = m.poster
+      ? `<img loading="lazy" src="${esc(m.poster)}" onerror="this.outerHTML=phHTML('${esc(m.title).replace(/'/g,"\\'")}')">`
+      : phHTML(m.title);
+    const badge = m.score ? `<span class="badge score">★ ${m.score}</span>`
+                 : m.year  ? `<span class="badge">${esc(m.year)}</span>` : '';
+    return `<article class="card" style="animation-delay:${Math.min(i,18)*45}ms" onclick="App.open('${m.id}')">
+      <div class="ph">${poster}</div>${badge}
+      <button class="favb ${fav?'on':''}" onclick="event.stopPropagation();App.fav('${m.id}')" title="Favorite">★</button>
+      <div class="info"><h4>${esc(m.title)}</h4>
+      <p>${esc([m.year,m.genre,m.min?m.min+' min':''].filter(Boolean).join(' · '))||'&nbsp;'}</p></div>
+    </article>`;
+  }
+  function renderHero(m){
+    const h = $('#hero');
+    if(!m){ h.style.display='none'; return; }
+    h.style.display='flex';
+    h.innerHTML = `
+      <div class="hero-bg">${m.poster?`<img src="${esc(m.poster)}" alt="">`:''}</div>
+      <div class="hero-in">
+        ${m.poster?`<img class="hero-poster" src="${esc(m.poster)}" alt="">`:''}
+        <div style="flex:1;min-width:240px">
+          <span class="hero-tag">★ RECOMANDAT — ${esc(m.src)}</span>
+          <h2>${esc(m.title)}</h2>
+          <div class="hero-meta">
+            ${m.year?`<span>📅 ${esc(m.year)}</span>`:''}${m.genre?`<span>🎭 ${esc(m.genre)}</span>`:''}
+            ${m.min?`<span>⏱ ${m.min} min</span>`:''}${m.score?`<span>⭐ ${m.score}/10</span>`:''}
+            ${m.censor?`<span>🔞 ${esc(m.censor)}</span>`:''}
+          </div>
+          <p class="hero-desc">${esc(m.desc)}</p>
+          <div>
+            <a class="btn btn-gold" href="javascript:void(0)" onclick="App.open('${m.id}')">▶ Detalii & Trailer</a>
+            ${m.url?`<a class="btn btn-ghost" href="${esc(m.url)}" target="_blank" rel="noopener">Pagină oficială ↗</a>`:''}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  async function doSearch(q){
+    q = (q||'').trim();
+    S.query=q; S.page=0; S.items=[]; S.done=false; S.mode='search';
+    $('#favBtn').classList.remove('on');
+    $('#hero').style.display='none'; $('#statusBar').style.display='none';
+    hide('#empty'); hide('#err'); hide('#welcome');
+    if(!q){ showWelcome(); renderGrid([], true); return; }
+    S.hist=[q,...S.hist.filter(x=>x!==q)].slice(0,8);
+    localStorage.setItem('cv_hist', JSON.stringify(S.hist));
+    $('#grid').innerHTML = skeleton(12);
+    S.loading=true;
+    try{
+      const batch = await fetchAll();
+      S.items=batch;
+      renderHero(batch[0]||null);
+      renderGrid(batch.slice(1), true);
+      $('#statusBar').style.display='flex';
+      $('#statusTitle').textContent=`REZULTATE PENTRU „${q.toUpperCase()}"`;
+      $('#statusInfo').innerHTML=`<span class="pulse"></span>Căutare live prin: ${S.tmdb?'Apple + TMDB':'Apple iTunes'} · ${batch.length} filme găsite`;
+      if(!batch.length) show('#empty');
+    }catch(e){ show('#err'); }
+    S.loading=false;
+  }
+  async function loadMore(){
+    if(S.loading || S.done || S.mode!=='search' || !S.query) return;
+    S.loading=true; S.page++;
+    try{
+      const batch = await fetchAll();
+      if(batch.length<8) S.done=true;
+      S.items=S.items.concat(batch);
+      renderGrid(batch);
+      $('#statusInfo').innerHTML=`<span class="pulse"></span>${S.items.length} filme încărcate · derulați pentru mai multe`;
+    }catch(e){ S.page--; }
+    S.loading=false;
+  }
+  function renderGrid(list, replace){
+    const g=$('#grid'), html=list.map((m,i)=>cardHTML(m,i)).join('');
+    if(replace) g.innerHTML=html; else g.insertAdjacentHTML('beforeend', html);
+  }
+
+  function fav(id){
+    const m = S.items.find(x=>x.id===id) || favObj(id);
+    if(!m) return;
+    if(S.favs.has(id)){ S.favs.delete(id); toast('Eliminat din favorite'); }
+    else{ S.favs.add(id); localStorage.setItem('cv_fav_'+id, JSON.stringify(m)); toast('★ Adăugat la favorite'); }
+    localStorage.setItem('cv_favs', JSON.stringify([...S.favs]));
+    updFavCnt();
+    if(S.mode==='favs') showFavs();
+  }
+  function favObj(id){ try{ return JSON.parse(localStorage.getItem('cv_fav_'+id)); }catch(e){ return null; } }
+  function updFavCnt(){ $('#favCnt').textContent = S.favs.size ? `Favorite (${S.favs.size})` : 'Favorite'; }
+  function showFavs(){
+    S.mode='favs'; $('#favBtn').classList.add('on');
+    $('#hero').style.display='none'; hide('#err'); hide('#welcome'); hide('#empty');
+    const list=[...S.favs].map(favObj).filter(Boolean);
+    $('#statusBar').style.display='flex';
+    $('#statusTitle').textContent='COLECȚIA DVS. DE SUFLET';
+    $('#statusInfo').textContent=list.length+' filme salvate';
+    if(!list.length){ show('#empty'); renderGrid([], true); return; }
+    renderGrid(list, true);
+  }
+
+  async function open(id){
+    let m = S.items.find(x=>x.id===id) || favObj(id);
+    if(!m) return;
+    if(m.src==='TMDB' && !m.preview){
+      try{
+        const extra = await srcITunes(m.title, 0);
+        const hit = extra.find(x=>x.title.toLowerCase()===m.title.toLowerCase()) || extra[0];
+        if(hit){ m.preview=hit.preview; m.url=m.url||hit.url; if(!m.poster)m.poster=hit.poster;
+                 if(!m.desc)m.desc=hit.desc; m.genre=m.genre||hit.genre; m.min=m.min||hit.min; }
+      }catch(e){}
+    }
+    $('#mBg').src=m.poster||'';
+    $('#mPoster').outerHTML = m.poster
+      ? `<img class="m-poster" id="mPoster" src="${esc(m.poster)}">`
+      : `<div class="m-poster noposter" id="mPoster"><b>${esc(m.title)}</b></div>`;
+    $('#mTitle').textContent=m.title;
+    $('#mMeta').innerHTML=[
+      m.year&&`<span>📅 ${esc(m.year)}</span>`, m.genre&&`<span class="g">${esc(m.genre)}</span>`,
+      m.min&&`<span>⏱ ${m.min} min</span>`, m.score&&`<span class="g">⭐ ${m.score}/10</span>`,
+      m.censor&&`<span>🔞 ${esc(m.censor)}</span>`, m.studio&&`<span>${esc(m.studio)}</span>`
+    ].filter(Boolean).join('');
+    $('#mDesc').textContent=m.desc||'Nicio descriere disponibilă pentru acest titlu în sursele interogate.';
+    $('#mSrc').textContent='⬢ SURSĂ DATE: '+m.src+' · interogare în timp real';
+    const vw=$('#mVideoWrap'), v=$('#mVideo');
+    if(m.preview){ vw.classList.add('on'); v.src=m.preview; }
+    else{ vw.classList.remove('on'); v.removeAttribute('src'); }
+    const yt='https://www.youtube.com/results?search_query='+encodeURIComponent(m.title+' official trailer');
+    const im='https://www.imdb.com/find/?q='+encodeURIComponent(m.title);
+    $('#mBtns').innerHTML=`
+      <a class="btn btn-gold" href="${yt}" target="_blank" rel="noopener">▶ Trailer YouTube</a>
+      <a class="btn btn-ghost" href="${im}" target="_blank" rel="noopener">IMDb ↗</a>
+      ${m.url?`<a class="btn btn-ghost" href="${esc(m.url)}" target="_blank" rel="noopener">Sursă ↗</a>`:''}
+      <button class="btn btn-ghost" onclick="App.fav('${m.id}')">★ ${S.favs.has(m.id)?'La favorite':'Favorite'}</button>`;
+    $('#modal').classList.add('on'); document.body.style.overflow='hidden';
+  }
+  function closeModal(){ $('#modal').classList.remove('on'); document.body.style.overflow=''; $('#mVideo').pause(); }
+
+  let toastT;
+  function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on');
+    clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2400); }
+  function show(s){ $(s).classList.add('on'); }
+  function hide(s){ $(s).classList.remove('on'); }
+  function showWelcome(){
+    show('#welcome');
+    $('#hist').innerHTML=S.hist.map(h=>`<button onclick="App.go('${esc(h)}')">${esc(h)}</button>`).join('')
+      ||'<span style="color:#5c5970;font-size:13px">Istoricul este gol.</span>';
+  }
+  function go(q){ $('#q').value=q; doSearch(q); window.scrollTo({top:0,behavior:'smooth'}); }
+  function retry(){ doSearch(S.query); }
+  function saveKey(){
+    S.tmdb=$('#tmdbKey').value.trim(); localStorage.setItem('cv_tmdb',S.tmdb);
+    closeSettings();
+    toast(S.tmdb?'✓ Cheie TMDB activată — surse: Apple + TMDB':'Cheie eliminată — sursă: Apple');
+    if(S.query) doSearch(S.query);
+  }
+  function closeSettings(){ $('#settings').classList.remove('on'); document.body.style.overflow=''; }
+  function clearHistory(){ S.hist=[]; localStorage.removeItem('cv_hist'); showWelcome(); toast('Istoric șters'); }
+
+  function init(){
+    $('#chips').innerHTML=CATS.map(c=>`<button class="chip" data-q="${esc(c[1])}">${c[0]}</button>`).join('');
+    $('#chips').addEventListener('click',e=>{
+      const b=e.target.closest('.chip'); if(!b) return;
+      document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on'); $('#q').value=b.dataset.q; doSearch(b.dataset.q);
+    });
+    let t; const inp=$('#q');
+    inp.addEventListener('input',()=>{
+      $('#clear').classList.toggle('on',!!inp.value);
+      clearTimeout(t);
+      t=setTimeout(()=>{ document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on')); doSearch(inp.value); },450);
+    });
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ clearTimeout(t); doSearch(inp.value); }});
+    $('#clear').addEventListener('click',()=>{ inp.value=''; $('#clear').classList.remove('on'); doSearch(''); inp.focus(); });
+    document.addEventListener('keydown',e=>{
+      if(e.key==='/' && document.activeElement!==inp){ e.preventDefault(); inp.focus(); }
+      if(e.key==='Escape'){ closeModal(); closeSettings(); }
+    });
+    new IntersectionObserver(en=>{ if(en[0].isIntersecting) loadMore(); },{rootMargin:'700px'}).observe($('#sentinel'));
+    $('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
+    $('#settings').addEventListener('click',e=>{ if(e.target.id==='settings') closeSettings(); });
+    $('#favBtn').addEventListener('click',()=> S.mode==='favs' ? doSearch($('#q').value) : showFavs());
+    $('#setBtn').addEventListener('click',()=>{ $('#tmdbKey').value=S.tmdb; $('#settings').classList.add('on'); });
+    updFavCnt();
+    inp.value='2025 movie'; doSearch('2025 movie');
+    document.querySelector('.chip').classList.add('on');
+  }
+  document.addEventListener('DOMContentLoaded', init);
+  return { open, fav, closeModal, retry, go, saveKey, closeSettings, clearHistory };
+})();
+</script>
+</body>
+</html>
